@@ -33,6 +33,7 @@ jobs:
           TAG: ${{ inputs.tag }}
           NAME: ${{ inputs.name }}
           B64: ${{ inputs.b64 }}
+          GH_REPO: ${{ github.repository }}
         run: |
           set -e
           printf '%s' "$B64" | base64 -d > "/tmp/$NAME"
