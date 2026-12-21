@@ -1,0 +1,52 @@
+name: build-shells
+
+# Builds every app shell and replaces the matching APK on the v1.0 release.
+# One flavour per published app; the icons are drawn by tools/make-icons.py so
+# the repository carries no generated binaries.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'app/**'
+      - 'tools/make-icons.py'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-java@99b8673ff64fbf99d8d325f52d9e5bded6542656
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Draw the icons
+        run: python3 tools/make-icons.py
+
+      - name: Build the shells
+        run: gradle --no-daemon assembleDebug
+
+      - name: Publish to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          pairs="chess:chessreplay expenses:expenses study:studyplanner todo:todolist tuktuk:tuktuk waei:waei zaker:zakerbaqa"
+          for pair in $pairs; do
+            flavour="${pair%%:*}"
+            asset="${pair##*:}"
+            apk="app/build/outputs/apk/$flavour/debug/app-$flavour-debug.apk"
+            [ -f "$apk" ] || { echo "missing $apk"; exit 1; }
+            cp "$apk" "/tmp/$asset.apk"
+            gh release upload v1.0 "/tmp/$asset.apk" --clobber
+            echo "uploaded $asset.apk ($(stat -c%s "/tmp/$asset.apk") bytes)"
+          done
+          echo "--- release assets ---"
+          gh release view v1.0 --json assets --jq '.assets[] | "\(.name) \(.size)"'
