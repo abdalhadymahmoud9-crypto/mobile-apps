@@ -125,11 +125,32 @@ def glyph(px, name, s):
                 put(px, x, y)
         line(px, 64 * s, 88 * s, 64 * s, 100 * s, 3 * s)
     elif name == "zaker":
-        # an open book: two pages and a spine
-        rounded_square(px, 30 * s, 44 * s, 60 * s, 88 * s, 4 * s, FG)
-        rounded_square(px, 68 * s, 44 * s, 98 * s, 88 * s, 4 * s, FG)
-        rect(px, 62 * s, 44 * s, 66 * s, 88 * s, CLEAR)
-        line(px, 64 * s, 44 * s, 64 * s, 88 * s, 2 * s)
+        # an open book: two pages tilted down at the outer edges, a clear
+        # spine, and a few text lines so it reads as a book even at 48px
+        size = len(px)
+        for X in range(size):
+            x = X / s
+            for Y in range(size):
+                y = Y / s
+                if 30 <= x <= 60:
+                    top = 50 - (x - 30) * 6.0 / 30
+                    bottom = 88 + (x - 30) * 4.0 / 30
+                    if top <= y <= bottom:
+                        put(px, X, Y)
+                elif 67 <= x <= 97:
+                    top = 44 + (x - 67) * 6.0 / 30
+                    bottom = 92 - (x - 67) * 4.0 / 30
+                    if top <= y <= bottom:
+                        put(px, X, Y)
+        # text lines on both pages
+        for i in range(3):
+            y = 58 + i * 10
+            for X in range(int(35 * s), int(56 * s)):
+                for Y in range(int(y * s), int((y + 2.5) * s) + 1):
+                    put(px, X, Y, BG)
+            for X in range(int(72 * s), int(93 * s)):
+                for Y in range(int(y * s), int((y + 2.5) * s) + 1):
+                    put(px, X, Y, BG)
 
 
 def draw(name, size):
