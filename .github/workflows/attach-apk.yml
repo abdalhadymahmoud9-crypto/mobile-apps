@@ -1,0 +1,41 @@
+name: attach-apk
+
+# Attaches a file to an existing release from a workflow_dispatch input.
+# The maintainer session writes through a browser and the release editor renames
+# an uploaded file when it thinks the name is taken, so the bytes travel as
+# base64 and land under the exact name. --clobber makes a re-run replace it.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'release tag to attach to (e.g. v1.0)'
+        required: true
+        default: 'v1.0'
+      name:
+        description: 'asset file name as it should appear (e.g. focusdesk.apk)'
+        required: true
+      b64:
+        description: 'base64 of the file'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Attach
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          NAME: ${{ inputs.name }}
+          B64: ${{ inputs.b64 }}
+        run: |
+          set -e
+          printf '%s' "$B64" | base64 -d > "/tmp/$NAME"
+          ls -l "/tmp/$NAME"
+          gh release upload "$TAG" "/tmp/$NAME" --clobber
+          gh release view "$TAG" --json assets --jq '.assets[].name'
