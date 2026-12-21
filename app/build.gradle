@@ -1,0 +1,34 @@
+plugins { id 'com.android.application' }
+
+// One module, one flavour per published shell. Each flavour carries its own
+// app_name and app_url strings and its own launcher icon, so the eight APKs are
+// the same code with different identities.
+android {
+    namespace 'com.abdalhady.wrap.shell'
+    compileSdk 34
+
+    defaultConfig {
+        minSdk 26
+        targetSdk 34
+        versionCode 2
+        versionName '1.1'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    flavorDimensions 'app'
+    productFlavors {
+        chess    { dimension 'app'; applicationId 'com.abdalhady.wrap.chessreplay' }
+        expenses { dimension 'app'; applicationId 'com.abdalhady.wrap.expenses' }
+        study    { dimension 'app'; applicationId 'com.abdalhady.wrap.studyplanner' }
+        todo     { dimension 'app'; applicationId 'com.abdalhady.wrap.todolist' }
+        tuktuk   { dimension 'app'; applicationId 'com.abdalhady.wrap.tuktuk' }
+        waei     { dimension 'app'; applicationId 'com.abdalhady.wrap.waei' }
+        zaker    { dimension 'app'; applicationId 'com.abdalhady.wrap.zakerbaqa' }
+    }
+}
+
+dependencies {}
